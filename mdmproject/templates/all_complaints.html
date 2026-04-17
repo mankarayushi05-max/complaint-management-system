@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+
+{% block title %}Public Complaint Records - CMS{% endblock %}
+
+{% block content %}
+<div class="glass-panel"
+    style="background: rgba(255, 255, 255, 0.3); max-width: 1200px; margin: 0 auto; margin-top: 2rem;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+        <h2>Public Complaint Records</h2>
+        <span class="status pending">Public View</span>
+    </div>
+
+    <p>Browse all publicly submitted issues and their current resolution status.</p>
+
+    <!-- Toolbar: Search & Sort -->
+    <div class="admin-toolbar">
+        <form action="{{ url_for('all_complaints') }}" method="GET" style="align-items: center; margin: 0;">
+            <input type="text" name="search" placeholder="Search by name or title..." value="{{ search_query }}"
+                style="flex: 1;">
+            <select name="sort" style="flex: 0 0 200px;">
+                <option value="newest" {% if sort_by=='newest' %}selected{% endif %}>Newest First</option>
+                <option value="oldest" {% if sort_by=='oldest' %}selected{% endif %}>Oldest First</option>
+                <option value="pending" {% if sort_by=='pending' %}selected{% endif %}>Pending</option>
+                <option value="resolved" {% if sort_by=='resolved' %}selected{% endif %}>Resolved</option>
+            </select>
+            <button type="submit" style="width: auto; flex: 0 0 120px;">Filter</button>
+        </form>
+    </div>
+
+    <div class="table-responsive">
+        {% if complaints %}
+        <table class="admin-table">
+            <thead>
+                <tr>
+                    <th>Tracking ID</th>
+                    <th>Submitted By</th>
+                    <th>Title</th>
+                    <th>Description</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for c in complaints %}
+                <tr>
+                    <td><span class="tracking-id" style="font-size: 0.9rem;">{{ c.tracking_id }}</span><br><small
+                            style="color:#636e72">{{ c.created_at.strftime('%Y-%m-%d') }}</small></td>
+                    <td><strong>{{ c.user_name or 'Unknown' }}</strong></td>
+                    <td><strong>{{ c.title }}</strong></td>
+                    <td style="max-width: 250px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;"
+                        title="{{ c.description }}">{{ c.description }}</td>
+                    <td><span class="status {{ c.status|lower|replace(' ', '-') }}">{{ c.status }}</span></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <div
+            style="text-align: center; padding: 2rem; color: #636e72; background: rgba(255,255,255,0.4); border-radius: 15px;">
+            <p>No complaints found matching your criteria.</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

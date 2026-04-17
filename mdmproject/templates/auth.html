@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+
+{% block title %}
+{% if form_type == 'login' %}Login{% else %}Register{% endif %} - CMS
+{% endblock %}
+
+{% block content %}
+<div class="center-card glass-panel" style="margin-top: 4rem;">
+    <h2>{% if form_type == 'login' %}Welcome Back{% else %}Create an Account{% endif %}</h2>
+    <p>
+        {% if form_type == 'login' %}
+        Log in to manage and track your complaints.
+        {% else %}
+        Join us to easily submit and track issues.
+        {% endif %}
+    </p>
+
+    <form action="{{ url_for('login') if form_type == 'login' else url_for('register') }}" method="POST">
+        <div class="form-group">
+            <label for="username">Username</label>
+            <input type="text" id="username" name="username" required>
+        </div>
+
+        <div class="form-group">
+            <label for="password">Password</label>
+            <input type="password" id="password" name="password" required>
+        </div>
+
+
+        {% if form_type == 'register' %}
+        <div class="form-group">
+            <label for="name">Full Name</label>
+            <input type="text" id="name" name="name" required>
+        </div>
+        <div class="form-group">
+            <label for="email">Email Address</label>
+            <input type="email" id="email" name="email" required>
+        </div>
+        <div class="form-group">
+            <label for="admin_code">Admin Registration Code (Optional)</label>
+            <input type="password" id="admin_code" name="admin_code" placeholder="Leave empty for regular user">
+        </div>
+        {% endif %}
+
+        <button type="submit">
+            {% if form_type == 'login' %}Login{% else %}Register{% endif %}
+        </button>
+    </form>
+
+    <div style="margin-top: 1.5rem; text-align: center; font-size: 0.9rem;">
+        {% if form_type == 'login' %}
+        Don't have an account? <a href="{{ url_for('register') }}">Register here</a>
+        {% else %}
+        Already have an account? <a href="{{ url_for('login') }}">Log in</a>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

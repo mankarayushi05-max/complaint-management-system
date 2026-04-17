@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Dashboard - CMS{% endblock %}
+
+{% block content %}
+<div class="glass-panel" style="background: rgba(255, 255, 255, 0.3); max-width: 1400px; margin: 0 auto;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+        <h2>Administrator Portal</h2>
+        <span class="status resolved">Admin Access</span>
+    </div>
+
+    <!-- Admin Toolbar: Search & Sort -->
+    <div class="admin-toolbar">
+        <form action="{{ url_for('admin_dashboard') }}" method="GET" style="align-items: center; margin: 0;">
+            <input type="text" name="search" placeholder="Search by name, email, or title..." value="{{ search_query }}"
+                style="flex: 1;">
+            <select name="sort" style="flex: 0 0 200px;">
+                <option value="newest" {% if sort_by=='newest' %}selected{% endif %}>Newest First</option>
+                <option value="oldest" {% if sort_by=='oldest' %}selected{% endif %}>Oldest First</option>
+                <option value="pending" {% if sort_by=='pending' %}selected{% endif %}>Pending</option>
+                <option value="resolved" {% if sort_by=='resolved' %}selected{% endif %}>Resolved</option>
+            </select>
+            <button type="submit" style="width: auto; flex: 0 0 120px;">Filter</button>
+        </form>
+    </div>
+
+    <div class="table-responsive">
+        {% if complaints %}
+        <table class="admin-table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>User / Email</th>
+                    <th>Title</th>
+                    <th>Description</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for c in complaints %}
+                <tr>
+                    <td><span class="tracking-id" style="font-size: 0.9rem;">{{ c.tracking_id }}</span><br><small
+                            style="color:#636e72">{{ c.created_at.strftime('%Y-%m-%d') }}</small></td>
+                    <td><strong>{{ c.user_name or c.submitted_by or 'Unknown' }}</strong><br><small
+                            style="color:#636e72">{{ c.user_email or 'No email' }}</small></td>
+                    <td><strong>{{ c.title }}</strong></td>
+                    <td style="max-width: 250px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;"
+                        title="{{ c.description }}">{{ c.description }}</td>
+                    <td><span class="status {{ c.status|lower|replace(' ', '-') }}">{{ c.status }}</span></td>
+                    <td>
+                        <form action="{{ url_for('update_status', complaint_id=c.id) }}" method="POST"
+                            style="display:flex; gap:0.5rem; align-items:center;">
+                            <select name="status"
+                                style="margin-bottom: 0; padding: 0.4rem; font-size: 0.85rem; border-color: rgba(255,255,255,0.8);">
+                                <option value="Pending" {% if c.status=='Pending' %}selected{% endif %}>Pending</option>
+                                <option value="In Progress" {% if c.status=='In Progress' %}selected{% endif %}>In
+                                    Progress</option>
+                                <option value="Resolved" {% if c.status=='Resolved' %}selected{% endif %}>Resolved
+                                </option>
+                                <option value="Rejected" {% if c.status=='Rejected' %}selected{% endif %}>Rejected
+                                </option>
+                            </select>
+                            <button type="submit" style="padding: 0.4rem 0.8rem; font-size: 0.85rem;">Update</button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <div
+            style="text-align: center; padding: 2rem; color: #636e72; background: rgba(255,255,255,0.4); border-radius: 15px;">
+            <p>No complaints found matching your criteria.</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

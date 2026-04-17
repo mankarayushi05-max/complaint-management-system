@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+
+{% block title %}CMS - Welcome{% endblock %}
+
+{% block content %}
+<div class="center-card glass-panel" style="text-align: center; margin-top: 2rem;">
+    <h1>Track Your Complaint</h1>
+    <p>Enter your tracking ID to publicly check the status of your issue.</p>
+
+    <form action="{{ url_for('track') }}" method="POST">
+        <div class="form-group">
+            <input type="text" name="tracking_id" placeholder="e.g. CMP-123456" required>
+        </div>
+        <button type="submit">Check Status</button>
+    </form>
+
+    {% if complaint %}
+    <div class="complaint-card" style="margin-top: 2rem; text-align: left;">
+        <div class="complaint-header">
+            <span class="tracking-id">{{ complaint.tracking_id }}</span>
+            <span class="status {{ complaint.status|lower|replace(' ', '-') }}">{{ complaint.status }}</span>
+        </div>
+        <h3>{{ complaint.title }}</h3>
+        <p>{{ complaint.description }}</p>
+        <small style="color: #636e72;">Submitted on: {{ complaint.created_at.strftime('%Y-%m-%d %H:%M') }}</small>
+    </div>
+    {% endif %}
+
+    <div style="margin-top: 2rem; border-top: 1px solid rgba(255,255,255,0.4); padding-top: 1.5rem;">
+        <p>Want to submit a new complaint or view your history?</p>
+        <a href="{{ url_for('login') }}" style="display: block; margin-bottom: 1rem;"><strong>Log in to
+                Dashboard</strong> &rarr;</a>
+    </div>
+</div>
+{% endblock %}
